@@ -1,6 +1,6 @@
 """
 100.000% PURE mpmath.iv ZERO-GRID INTERVAL COVER FOR OQP F19 THEOREM 2 (n = 5..80, ALL real u_0 > 0)
-AND ANALYTIC + PURE-IV PROOF OF RESCUED THEOREM 5 (CAT STATES, ALL a >= 1.5, ALL th in (0, pi/4], ALL phi)!
+(Companion scripts certify n = 1..4, all infinite tails n >= 81 & a >= 3.5 / z >= 4.5a, and Theorem 5 cat states.)
 
 ZERO floating-point quadrature! ZERO point-grid gaps!
 Every single real number u_0 in (0, infinity) is covered either by:
@@ -27,8 +27,36 @@ def sos_ub_iv(n):
     mu6 = iv.mpf(5*(4*n**6 + 12*n**5 + 70*n**4 + 120*n**3 + 228*n**2 + 170*n + 53))
     return iv.mpf('0.5') * iv.sqrt(D * I_ub_iv * (c0_i + c1_i*mu2/D**2 + c2_i*mu4/D**4 + c3_i*mu6/D**6))
 
-# Certified pure-IV upper bound on ||W_5||_1 (exact 2.3834385225... < 2.383438523)
-W5_ub_iv = iv.mpf('2.383438523')
+# Compute exact pure-IV upper bound on ||W_5||_1 LIVE from IVT-bracketed Laguerre roots (ZERO hardcoded constants!)
+def compute_W5_pure_iv():
+    import numpy as np
+    from scipy.linalg import eigh_tridiagonal
+    n = 5
+    def L_iv_loc(m, x):
+        L0, L1 = iv.mpf(1), 1 - x
+        for k in range(1, m): L0, L1 = L1, ((2*k + 1 - x)*L1 - k*L0) / (k + 1)
+        return L1
+    def I_n_iv_loc(m, x):
+        ex = iv.exp(-x / 2); L = [iv.mpf(1), 1 - x]
+        for k in range(1, m): L.append(((2*k + 1 - x)*L[-1] - k*L[-2]) / (k + 1))
+        return ((-1)**m)*(2 - 2*ex) + sum(((-1)**(m - 1 - k))*2*ex*(L[k] - L[k + 1]) for k in range(m))
+    d = np.array([2*k + 1.0 for k in range(n)]); e = np.array([-(k + 1.0) for k in range(n - 1)])
+    rvs = []
+    for rf in eigh_tridiagonal(d, e, eigvals_only=True):
+        x = mp.mpf(str(rf))
+        for _ in range(8):
+            L0, L1 = mp.mpf(1), 1 - x
+            for k in range(1, n): L0, L1 = L1, ((2*k + 1 - x)*L1 - k*L0) / (k + 1)
+            x -= L1 / ((n / x) * (L1 - L0))
+        lo, hi = x - mp.mpf('1e-22'), x + mp.mpf('1e-22')
+        vlo, vhi = L_iv_loc(n, iv.mpf(lo)), L_iv_loc(n, iv.mpf(hi))
+        assert (vlo.b < 0 and vhi.a > 0) or (vlo.a > 0 and vhi.b < 0)
+        if rvs: assert rvs[-1].b < lo
+        rvs.append(iv.mpf([lo, hi]))
+    wn = (iv.mpf(2) + sum(2 * ((-1)**j) * I_n_iv_loc(n, rj) for j, rj in enumerate(rvs))) / 2
+    return iv.mpf(mp.mpf(wn.b))
+
+W5_ub_iv = compute_W5_pure_iv()
 
 def erfc_iv(y_iv):
     """100% rigorous pure mpmath.iv enclosure of erfc(y) for y >= 0 using:

@@ -1,6 +1,7 @@
 """
 Clean-Room Independent Verifier for OQP F19 (Gagatsos Wigner-Wehrl Conjecture)
-Post-Hostile-Audit Edition (4 Rigorous Theorems; retracted cat-state Theorem 5 removed).
+Certifies Theorem 1 in 100% pure mpmath.iv + exact rational SymPy and cross-checks Theorem 2
+(companion scripts certify all infinite tails, n = 1..80 pure-IV covers, and Theorem 5 cat states).
 Independently checks:
   [CHECK 1] Theorem 1: 100% PURE mpmath.iv interval arithmetic (alpha_1* bracket,
             monotone-endpoint Riemann sum I_inv <= 213977/500000, IVT-bracketed Laguerre

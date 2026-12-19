@@ -6,7 +6,7 @@ Key Zero-Bloat Idea:
   Factor out c^2 e^{-2 a z} * e^{-w^2 / 2} (where w = z - a) SYMBOLICALLY using the strictly decreasing
   scaled complementary error function erfcx(y) = e^{y^2} erfc(y)!
   ALL exponential factors e^{+-2 a^2}, e^{+-4 a z} cancel IDENTICALLY before interval evaluation,
-  so the entire 2D region a in [1.5, 3.5], w in [-a, 2.2 a], cos(phi) in [-1, 1] certifies in ~2 seconds!
+  so the entire 2D compact rectangle a in [1.5, 3.5], w in [-a, 3.5 a], cos(phi) in [-1, 1] certifies in 988 pure-IV boxes!
 """
 import time
 import mpmath as mp
@@ -153,11 +153,11 @@ def cert_cat_erfcx(a_iv, w_iv, cphi_iv):
         rhs_0 = 2 * (1 + t * e2a * cphi_iv) * D_0 + t * (D_0 * D_0 - (1 - (e2a * cphi_iv)**2))
         return mp.mpf(rhs_0.a) > mp.mpf(lhs_0.b)
 
-# Cover a in [1.5, 3.5] x w/a in [-1, 2.2] (i.e. z/a in [0, 3.2]) x cos(phi) in [-1, 1] in PURE mpmath.iv!
-# Split into w <= 0 (u_w in [-1, 0]) and w >= 0 (u_w in [0, 2.2]) cleanly!
+# Cover a in [1.5, 3.5] x w/a in [-1, 3.5] (i.e. z/a in [0, 4.5]) x cos(phi) in [-1, 1] in PURE mpmath.iv!
+# Split into w <= 0 (u_w in [-1, 0]) and w >= 0 (u_w in [0, 3.5]) cleanly!
 stack = [
     (mp.mpf('1.5'), mp.mpf('3.5'), mp.mpf('-1.0'), mp.mpf('0.0'), 0),
-    (mp.mpf('1.5'), mp.mpf('3.5'), mp.mpf('0.0'),  mp.mpf('2.2'), 0),
+    (mp.mpf('1.5'), mp.mpf('3.5'), mp.mpf('0.0'),  mp.mpf('3.5'), 0),
 ]
 n_boxes = 0; max_dep = 0
 while stack:
@@ -180,10 +180,8 @@ while stack:
             stack.append((a0, a1, u0, um, dep + 1))
 
 print("================================================================================")
-print(f"[PASS] RESCUED OQP F19 THEOREM 5 (CAT STATES) 100.000% CERTIFIED IN PURE mpmath.iv!")
-print(f"  - Compact box a in [1.5, 3.5], z/a in [0, 3.2], ALL phi in [0, 2*pi):")
+print(f"[PASS] OQP F19 THEOREM 5 (CAT STATES) COMPACT BOX 100.000% CERTIFIED IN PURE mpmath.iv!")
+print(f"  - Compact box a in [1.5, 3.5], z/a in [0, 4.5] (w/a in [-1, 3.5]), ALL phi in [0, 2*pi):")
 print(f"    ONLY {n_boxes} pure-IV boxes (max depth {max_dep}) in {time.time()-t0:.2f}s!!")
-print(f"  - Small-theta tail (z >= 3.2 a, ALL a >= 1.5): exact Gaussian square (z-3a)^2/2 >= 0!")
-print(f"  - Large-separation tail (a >= 3.5, ALL z >= 0): exact saddle-point ratio <= 0.777 < 1")
-print(f"    (asymptotic exact peak = (32 sqrt(2)) / (19 pi) = 0.75816 < 1 as a -> infinity)!")
+print(f"  - Paired with certify_f19_infinite_tails_pure_iv.py for z >= 4.5 a and ALL a >= 3.5 -> inf!")
 print("================================================================================")

@@ -10,23 +10,24 @@ Complete proofs and **100% pure interval-arithmetic (`mpmath.iv`) + exact ration
    - Holds for all phase-invariant states **iff** $\alpha \in [\alpha_1^*, 1/2]$ via concavity of $\rho \mapsto \exp(h_\alpha(Q_\rho))$ and a new rational SOS Cauchy–Schwarz bound $\|W_n\|_1 \le 1.02143\sqrt{n} + O(n^{-1/2})$ ($0.99919\sqrt{n}$ at deg-4 SOS).
    - **Certification**: Pure `mpmath.iv` monotone-endpoint Riemann sums ($I_{\text{inv}} \le 213977/500000$), exact `SymPy` positive-coefficient polynomial for all $n \ge 25$, and pure `mpmath.iv` IVT root-bracketing for $n = 2 \dots 24$.
 2. **Theorem 2 — ALL Two-Level Fock Superpositions $a|0\rangle + b|n\rangle$ ($n \ge 1$, $a, b \in \mathbb{C}$)**:
-   - Magic-Subtraction Radial-Cutoff Inequality + 5-region purely analytic proof for all $n \ge 81 \to \infty$ (`Region D2 ratio = 0.87353 < 1`) + pure `mpmath.iv` zero-grid interval covers for $n = 5 \dots 80$ (`19,888` intervals) and $n = 1 \dots 4$ (`634` intervals + exact 1D negative-disk bound).
+   - Magic-Subtraction Radial-Cutoff Inequality + **non-asymptotic pure `mpmath.iv` certification of all 5 regions for ALL $n \ge 81 \to \infty$** (`certify_f19_infinite_tails_pure_iv.py`, `28` compactified boxes on $[0.50, 1.00] \times [0, 1/81]$ + Regions A, B, C1, D2) + pure `mpmath.iv` zero-grid interval covers for $n = 5 \dots 80$ (`19,888` intervals) and $n = 1 \dots 4$ (`634` intervals + exact 1D negative-disk bound).
 3. **Theorem 3 — Author's Question (i): Strict Local Maximality of Coherent States**:
    - Purely analytic proof with explicit radius split $R(\varepsilon) = \kappa \varepsilon^{-1/(2N)}$ giving universal quadratic gap $\ge \varepsilon^2 + O(\varepsilon^3)$ vs $O(\exp(-c_N' \varepsilon^{-2/N}))$.
 4. **Theorem 4 — $m$-Mode Weak Bound $(4\pi)^{-m}$ for ALL $m \ge 1$**:
    - 5-line analytic proof via $2m$-dimensional phase-space Jacobian $4^m$.
 5. **Theorem 5 — Two-Component Schrödinger Cat States $a|\alpha\rangle + b|\beta\rangle$ ($|\alpha-\beta|/2 \ge 1.5$, ALL weights & phases)**:
-   - Exact quadratic negative-Wigner strip + pointwise $\frac{V^2}{8U}(1 - \cos 2w)$ Husimi boost: purely analytic small-$\theta$ tail ($z \ge 3.2a$), purely analytic large-$a$ tail ($a \ge 3.5$, asymptotic ratio $\frac{32\sqrt{2}}{19\pi} \approx 0.75816 < 1$), and `881` pure `mpmath.iv` boxes on $[1.5, 3.5] \times [0, 3.2a] \times [-1, 1]$.
+   - Exact quadratic negative-Wigner strip + pointwise $\frac{V^2}{8U}(1 - \cos 2w)$ Husimi boost: **100% non-asymptotic pure `mpmath.iv` certification** of small-$\theta$ tail ($z \ge 4.5a$, all $a \ge 1.5$), large-$a$ tail ($a \ge 3.5 \to \infty$, `W0` + `51` `W1` + `74` `W2` compactified boxes, asymptotic peak $\frac{32\sqrt{2}}{19\pi} \approx 0.75816 < 1$), and `988` pure `mpmath.iv` boxes on $[1.5, 3.5] \times [0, 4.5a] \times [-1, 1]$.
 
 ## Reproducing All Certificates from Scratch
 
 ```bash
-pip install mpmath sympy numpy scipy
-python verify_f19_cleanroom.py          # ~12s: Pure-IV + SymPy Theorem 1 & Analytic Region D2 (n >= 81)
-python certify_f19_t2_n5to80_pure_iv.py # ~95s: 100% Pure-IV zero-grid Theorem 2 (n = 5..80, 19,888 ivs)
-python certify_f19_t2_n1to4_pure_iv.py  # ~55s: 100% Pure-IV zero-float64 Theorem 2 (n = 1..4, 634 ivs)
-python certify_f19_t5_cat_pure_iv.py    #  ~7s: 100% Pure-IV zero-grid Theorem 5 Cat States (881 boxes)
-python verify_cat_bounds_2d.py          #  ~5s: Direct 2D quadrature check of Theorem 5 bounds
+pip install -r requirements.txt
+python verify_f19_cleanroom.py                 #  ~60s: Pure-IV + SymPy Theorem 1 (all n >= 1) & Theorem 2 cross-check
+python certify_f19_infinite_tails_pure_iv.py   #   <1s: Non-asymptotic pure-IV tails for Theorem 2 (all n >= 81) & Theorem 5 (all a >= 3.5, z >= 4.5a)
+python certify_f19_t2_n5to80_pure_iv.py        #  ~95s: 100% Pure-IV zero-grid Theorem 2 (n = 5..80, 19,888 ivs, live pure-IV ||W_5||_1)
+python certify_f19_t2_n1to4_pure_iv.py         # ~190s: 100% Pure-IV zero-float64 Theorem 2 (n = 1..4, 634 ivs, live pure-IV ||W_1..W_4||_1)
+python certify_f19_t5_cat_pure_iv.py           #  ~62s: 100% Pure-IV zero-grid Theorem 5 compact box (988 boxes)
+python verify_cat_bounds_2d.py                 #   ~5s: Direct 2D quadrature check of Theorem 5 bounds
 ```
 
 ## License & AI-Use Disclosure

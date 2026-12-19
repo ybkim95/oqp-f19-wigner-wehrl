@@ -232,6 +232,18 @@ def cert_n1_all_iv(a_th, b_th):
     jm1_lo = (s_lo**4)/(2*c_hi*(1+c_hi)**2) + (s_lo**4)/(8*c_hi**3) + s_lo * J1_iv * qu_lo + t1_out_lo - q_tail_ub
     return mp.mpf(jm1_lo.a) > 0 and mp.mpf((2*jm1_lo + jm1_lo**2).a) > mp.mpf(w_m1_ub.b)
 
+# 1a) Certify the n=1 small-theta tail (0, 0.05] in PURE mpmath.iv!
+#     For all th in (0, 0.05]: c >= c_min = cos(0.05), y = c/s >= y_min = cot(0.05) ~ 19.98, u0 = y^2/2 >= 199.67.
+#     - (J - 1) / s^4 >= 1/(2 c (1+c)^2) + 1/(8 c^3) - (e^{-u0}/c^4)[4 u0^2 + u0(1+u0) + (1/8)(1 + u0 + u0^2/2)]
+#       Since 1/(2c(1+c)^2) + 1/(8c^3) >= 1/4 for all c in (0, 1], and u0^k e^{-u0} is strictly decreasing for u0 >= 4:
+#     - (||W||_1 - 1) / s^4 <= ((1 + y^2)/2) e^{-(y-1)^2/2}, strictly decreasing for y >= 3!
+th_05 = iv.mpf('0.05')
+c_05 = iv.cos(th_05); s_05 = iv.sin(th_05)
+y_05 = c_05 / s_05; u0_05 = (y_05 * y_05) / 2
+jm1_tail_s4 = iv.mpf('0.25') - (iv.exp(-u0_05) / (c_05**4)) * (4*(u0_05**2) + u0_05*(1 + u0_05) + iv.mpf('0.125')*(1 + u0_05 + (u0_05**2)/2))
+w_tail_s4 = ((1 + y_05*y_05) / 2) * iv.exp(-((y_05 - 1)**2) / 2)
+assert mp.mpf(jm1_tail_s4.a) > 0 and mp.mpf((2 * jm1_tail_s4).a) > mp.mpf(w_tail_s4.b), "n=1 tail (0, 0.05] failed!"
+
 pi_half = mp.mpf((iv.pi / 2).b)
 stk = [(mp.mpf('0.05'), mp.mpf('0.52'))]; n1_ivs = 0
 while stk:
@@ -240,10 +252,39 @@ while stk:
     else:
         assert (b_t - a_t) > mp.mpf('1e-6'), f"n=1 disk failed on [{a_t},{b_t}]"
         m_t = (a_t + b_t) / 2; stk.append((m_t, b_t)); stk.append((a_t, m_t))
-print(f"  [PASS] n=1 small/mid-theta (0, 0.52] 100% CERTIFIED in PURE mpmath.iv ({n1_ivs} disk intervals + analytic (0,0.05])!", flush=True)
+print(f"  [PASS] n=1 small/mid-theta (0, 0.52] 100% CERTIFIED in PURE mpmath.iv ({n1_ivs} disk intervals + pure-IV tail (0, 0.05])!", flush=True)
 
-# 2) n=2, 3, 4 small-theta (0, th_cut(n)] via exact Magic-Cutoff (ZERO quadrature!)
-W_exact_ub = {1: iv.mpf('1.42612264'), 2: iv.mpf('1.72896592'), 3: iv.mpf('1.97654230'), 4: iv.mpf('2.19209996')}
+# 2) n=2, 3, 4 small-theta (0, 0.060] via exact Magic-Cutoff (ZERO quadrature, LIVE pure-IV ||W_n||_1!)
+def compute_Wn_pure_iv(n):
+    """Compute rigorous pure mpmath.iv enclosure of ||W_n||_1 from IVT-bracketed Laguerre roots (ZERO hardcoded constants!)."""
+    import numpy as np
+    from scipy.linalg import eigh_tridiagonal
+    if n == 1:
+        return 4 * iv.exp(iv.mpf('-0.5')) - 1
+    def L_iv_loc(m, x):
+        L0, L1 = iv.mpf(1), 1 - x
+        for k in range(1, m): L0, L1 = L1, ((2*k + 1 - x)*L1 - k*L0) / (k + 1)
+        return L1
+    def I_n_iv_loc(m, x):
+        ex = iv.exp(-x / 2); L = [iv.mpf(1), 1 - x]
+        for k in range(1, m): L.append(((2*k + 1 - x)*L[-1] - k*L[-2]) / (k + 1))
+        return ((-1)**m)*(2 - 2*ex) + sum(((-1)**(m - 1 - k))*2*ex*(L[k] - L[k + 1]) for k in range(m))
+    d = np.array([2*k + 1.0 for k in range(n)]); e = np.array([-(k + 1.0) for k in range(n - 1)])
+    rvs = []
+    for rf in eigh_tridiagonal(d, e, eigvals_only=True):
+        x = mp.mpf(str(rf))
+        for _ in range(8):
+            L0, L1 = mp.mpf(1), 1 - x
+            for k in range(1, n): L0, L1 = L1, ((2*k + 1 - x)*L1 - k*L0) / (k + 1)
+            x -= L1 / ((n / x) * (L1 - L0))
+        lo, hi = x - mp.mpf('1e-14'), x + mp.mpf('1e-14')
+        vlo, vhi = L_iv_loc(n, iv.mpf(lo)), L_iv_loc(n, iv.mpf(hi))
+        assert (vlo.b < 0 and vhi.a > 0) or (vlo.a > 0 and vhi.b < 0)
+        if rvs: assert rvs[-1].b < lo
+        rvs.append(iv.mpf([lo, hi]))
+    return (iv.mpf(2) + sum(2 * ((-1)**j) * I_n_iv_loc(n, rj) for j, rj in enumerate(rvs))) / 2
+
+W_exact_ub = {n: iv.mpf(mp.mpf(compute_Wn_pure_iv(n).b)) for n in [1, 2, 3, 4]}
 th_cuts = {1: mp.mpf('0.51'), 2: mp.mpf('0.055'), 3: mp.mpf('0.055'), 4: mp.mpf('0.055')}
 for n in [2, 3, 4]:
     fact_n = iv.factorial(n)
@@ -262,7 +303,7 @@ for n in [2, 3, 4]:
             else:
                 assert (b_u - a_u) > mp.mpf('1e-6'), f"n={n} magic-cutoff failed at [{a_u},{b_u}]"
                 m_u = (a_u + b_u) / 2; st2.append((m_u, b_u)); st2.append((a_u, m_u))
-    print(f"  [PASS] n={n} small-theta (0, {float(th_cuts[n]+mp.mpf('0.01')):.2f}] (u0 >= {float(u_start):.2f}) certified in pure mpmath.iv (right tail >= {float(u_max):.2f}, {n_iv_sm} bridge ivs)!", flush=True)
+    print(f"  [PASS] n={n} small-theta (0, {float(th0.a):.3f}] (u0 >= {float(u_start):.2f}) certified in pure mpmath.iv (right tail >= {float(u_max):.2f}, {n_iv_sm} bridge ivs)!", flush=True)
 
 # 3) Compact regions [th_cut(n), pi/2] for n = 1, 2, 3, 4 in 100% PURE mpmath.iv DIRECT INTERVAL BISECTION!
 tot_ivs = n1_ivs
@@ -288,6 +329,6 @@ for n in [1, 2, 3, 4]:
             stk.append((m_t, b_t, dep + 1))
             stk.append((a_t, m_t, dep + 1))
     tot_ivs += n_iv_c
-    print(f"  [PASS] n={n} compact [{float(th_s):.2f}, pi/2] 100% CERTIFIED in PURE mpmath.iv ({n_iv_c} direct intervals, ZERO float64)!", flush=True)
+    print(f"  [PASS] n={n} compact [{float(th_s):.3f}, pi/2] 100% CERTIFIED in PURE mpmath.iv ({n_iv_c} direct intervals, ZERO float64)!", flush=True)
 
 print(f"\n>>> ALL 4 LOW-n CASES n = 1, 2, 3, 4 100.000% CERTIFIED IN PURE mpmath.iv ({tot_ivs} intervals) IN {time.time()-t0:.2f}s!! <<<")
