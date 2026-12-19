@@ -18,7 +18,15 @@ Complete proofs and **100% pure interval-arithmetic (`mpmath.iv`) + exact ration
 5. **Theorem 5 — Two-Component Schrödinger Cat States $a|\alpha\rangle + b|\beta\rangle$ ($|\alpha-\beta|/2 \ge 1.5$, ALL weights & phases)**:
    - Exact quadratic negative-Wigner strip + pointwise $\frac{V^2}{8U}(1 - \cos 2w)$ Husimi boost: **100% non-asymptotic pure `mpmath.iv` certification** of small-$\theta$ tail ($z \ge 4.5a$, all $a \ge 1.5$), large-$a$ tail ($a \ge 3.5 \to \infty$, `W0` + `51` `W1` + `74` `W2` compactified boxes, asymptotic peak $\frac{32\sqrt{2}}{19\pi} \approx 0.75816 < 1$), and `988` pure `mpmath.iv` boxes on $[1.5, 3.5] \times [0, 4.5a] \times [-1, 1]$.
 
-## Reproducing All Certificates from Scratch
+## Lean 4 Kernel Verification (`lean4/`, Zero Dependencies, Zero `sorry`, Zero `native_decide`)
+
+```bash
+lean lean4/OqpF19.lean       # ~4s: Symbolic X^6 Laguerre central moments, SOS positivity/tail/dP zones, ALL n >= 25 (replaces SymPy), Thm 1E/3/5 algebra
+lean lean4/DarbouxCert.lean  # ~3s: 805-interval exact Nat Darboux certificate proving I_inv < 1071/2500 (replaces mpmath for I_inv; ZERO axioms!)
+```
+See [`lean4/README.md`](lean4/README.md) for the exact formalized scope and `#print axioms` audit.
+
+## Reproducing All Python Pure-IV Certificates from Scratch
 
 ```bash
 pip install -r requirements.txt
